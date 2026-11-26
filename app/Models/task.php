@@ -4,14 +4,16 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-class Comment extends Model
+use  App\Models\User; 
+
+class task extends Model
 {
     protected $fillable = [
         'user_id',
         'text'
     ];
 
-    public function user (): BelongsTo {
-        return $this->BelongsTo(User::class, 'user_id','id');
+    public function task():BelongsTo {
+        return $this->belongsTo(User::class, 'user_id','id');
     }
 }
