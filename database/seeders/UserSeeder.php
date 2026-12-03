@@ -17,6 +17,7 @@ class UserSeeder extends Seeder
         $user->name='admin';
         $user->email='admin@gmail.com';
         $user->password='password';
+        $user->email_verified_at= now();
         $user->save();
     } 
 }
