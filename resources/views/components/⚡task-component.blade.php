@@ -17,7 +17,7 @@ new class extends Component
     public function getTasks()
     {
         $user = Auth::user();
-        $this->tasks = $user->tasks();
+        $this->tasks = $user->tasks()->get();
     }
 
     public function openCreateOrUpdateModal()
@@ -56,7 +56,7 @@ new class extends Component
                             @foreach ($tasks as $task)
                             <tr class="bg-white border-b dark:bg-gray-800 dark:border-gray-700">
                                 <td class="py-4 px-6">{{ $task->title }}</td>
-                                <td class="py-4 px-6">{{ $task->description }}</td>
+                                <td class="py-4 px-6">{{ $task->text }}</td>
                                 <td class="py-4 px-6">
 
                                 </td>
