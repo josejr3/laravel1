@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class task extends Model
 {
     protected $fillable = [
+        'title',
         'user_id',
         'text'
     ];
