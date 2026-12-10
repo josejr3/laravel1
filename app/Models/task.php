@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use  App\Models\User; 
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+
 class task extends Model
 {
     protected $fillable = [
@@ -16,6 +18,10 @@ class task extends Model
 
     public function user(): BelongsTo
         {
-            return $this->belongsTo(User::class, 'user_id', 'id');
+            return $this->belongsTo(User::class);
+        }
+    public function SahredWhit(): BelongsToMany
+        {
+            return $this->BelongsToMany(User::class, 'task_user');
         }
 }

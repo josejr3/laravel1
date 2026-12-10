@@ -12,6 +12,8 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use App\Models\task;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+
 
 /**
  * @property int $id
@@ -60,8 +62,15 @@ class User extends Authenticatable
 
     public function tasks(): HasMany
     {
-        return $this->hasMany(Task::class, 'user_id', 'id');
+        return $this->hasMany(Task::class);
     }
+
+    public function Sharedtasks(): BelongsToMany
+    {
+        return $this->BelongsToMany(Task::class, 'task_user');
+    }
+
+
 
 
 }
