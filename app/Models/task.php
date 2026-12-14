@@ -22,6 +22,6 @@ class task extends Model
         }
     public function SahredWhit(): BelongsToMany
         {
-            return $this->BelongsToMany(User::class, 'task_user');
+            return $this->BelongsToMany(User::class, 'task_user')->wherePivot('permission');
         }
 }

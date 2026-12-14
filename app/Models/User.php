@@ -65,9 +65,9 @@ class User extends Authenticatable
         return $this->hasMany(Task::class);
     }
 
-    public function Sharedtasks(): BelongsToMany
+    public function sharedTasks(): BelongsToMany
     {
-        return $this->BelongsToMany(Task::class, 'task_user');
+        return $this->BelongsToMany(Task::class, 'task_user')->wherePivot('permission');
     }
 
 

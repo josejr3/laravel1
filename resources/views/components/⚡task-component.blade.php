@@ -3,9 +3,11 @@
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 use App\Models\Task;
+use App\Models\User;
 
 new class extends Component {
     public $user;
+    public $users = [];
     public $tasks = [];
     public $editingTask;
     public $title;
@@ -13,16 +15,22 @@ new class extends Component {
     public $text;
     public $modal = false;
     public $sharedModal = false;
+    public $task_id;
+    public $permission;
 
     public function mount()
     {
         $this->user = Auth::user();
         $this->getTasks();
+        $this->users = User::where('id','!=',Auth::user()->id)->get();
     }
 
-    public function getTasks()
+   public function getTasks()
     {
         $this->tasks = $this->user->tasks;
+        $sharedTask = $this->user->sharedTasks;
+        $this->tasks = $sharedTask->merge($this->tasks);
+        dump($this->tasks);
     }
 
     public function openCreateOrUpdateModal(?Task $task = null)
@@ -72,6 +80,27 @@ new class extends Component {
         $this->user_id = null;
         $this->editingTask = null;
     }
+    
+    public function closeShareModal()
+    {
+        $this->sharedModal = false;
+    }
+
+    public function openShareModal(?Task $task = null)
+    {
+
+        $this->sharedModal = true;
+        $this->task_id = $task->id;
+        
+    }
+
+
+    public function shareTask()
+    {
+        User::find($this->user_id)->sharedTasks()->attach($this->task_id, ['permission' => $this->permission]);
+        $this->clearFields();
+        $this->closeShareModal();
+    }
 };
 ?>
 
@@ -104,10 +133,15 @@ new class extends Component {
                                             class="bg-yellow-600 hover:bg-yellow-500 text-white px-4 py-2 rounded-md"
                                             wire:click='openCreateOrUpdateModal({{ $task }})'>Editar</button>
                                         <button
+                                        
                                           class="bg-red-600 hover:bg-red-500 text-white px-4 py-2 rounded-md"
                                         wire:click="deleteTask({{ $task->id }})"
                                         >
                                         Borrar
+                                        </button>
+                                        <button
+                                            class="bg-orange-600 hover:bg-orange-500 text-white px-4 py-2 rounded-md"
+                                            wire:click='openShareModal({{ $task }})'>Compartir
                                         </button>
                                     </td>
                                 </tr>
@@ -161,45 +195,54 @@ new class extends Component {
         </div>
     @endif
 
-     @if ($sharedModal)
+        
+    @if ($sharedModal)
         <div class="fixed left-0 top-0 flex h-full w-full items-center justify-center bg-black bg-opacity-50 py-10">
             <div class="max-h-full w-full max-w-xl overflow-y-auto sm:rounded-2xl bg-white">
                 <div class="w-full">
                     <div class="m-8 my-20 max-w-[400px] mx-auto">
                         <div class="mb-8">
                             <h1 class="mb-4 text-3xl font-extrabold">
-                                {{ isset($this->title) ? 'Actualizar ' : 'Crear nueva ' }}tarea</h1>
+                                Compartir tarea</h1>
                             <form>
                                 <div class="space-y-4">
                                     <div>
                                         <label for="title"
-                                            class="block text-sm font-medium text-gray-700">Título</label>
-                                        <input type="text" wire:model="user_id" name="title" id="title"
-                                            autocomplete="title"
-                                            class="mt-1 h-8 focus:ring-indigo-500 focus:border-indigo-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md">
+                                            class="block text-sm font-medium text-gray-700">Usuario a compartir</label>
+                                        <select wire:model="user_id" >
+                                            <option value="">Seleccionar un usuario</option>
+                                            @foreach ($users as $user)
+                                                {{ $user }}
+                                                <option value="{{ $user->id }}">{{ $user->name }}</option>
+                                            @endforeach
+                                        </select>
                                     </div>
                                     <div>
                                         <label for="description"
-                                            class="block text-sm font-medium text-gray-700">Descripción</label>
-                                        <textarea type="text" wire:model="text" name="text" id="text" rows="3"
-                                            class="mt-1 focus:ring-indigo-500 focus:border-indigo-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md"></textarea>
+                                            class="block text-sm font-medium text-gray-700">Permisos</label>
+                                        <select wire:model="permission">
+                                            <option value="">Seleccionar un permiso</option>
+                                            <option value="view">Lectura</option>
+                                            <option value="edit">Escritura</option>
+                                        </select>
                                     </div>
                                 </div>
                             </form>
                         </div>
                         <div class="space-y-4">
                             <button class="p-3 bg-black rounded-full text-white w-full font-semibold"
-                                wire:click="createOrUpdateTask">
-                                {{ isset($this->title) ? 'Actualizar ' : 'Crear ' }}tarea
+                                wire:click="shareTask">
+                                Compartir tarea
                             </button>
                             <button class="p-3 bg-white border rounded-full w-full font-semibold"
-                                wire:click="closeCreateOrUpdateModal">Cancelar</button>
+                                wire:click="closeShareModal">Cancelar</button>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
     @endif
+
 
 
 </div>
