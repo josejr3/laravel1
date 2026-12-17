@@ -1,9 +1,12 @@
 <?php
 
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Mail;
 use Livewire\Component;
 use App\Models\Task;
 use App\Models\User;
+use App\Mail\SharedTask;
+
 
 new class extends Component {
     public $user;
@@ -30,7 +33,8 @@ new class extends Component {
         $this->tasks = $this->user->tasks;
         $sharedTask = $this->user->sharedTasks;
         $this->tasks = $sharedTask->merge($this->tasks);
-        dump($this->tasks);
+        //dump($sharedTask);
+        
     }
 
     public function openCreateOrUpdateModal(?Task $task = null)
@@ -45,6 +49,7 @@ new class extends Component {
 
     public function closeCreateOrUpdateModal()
     {
+
         $this->clearFields();
         $this->modal = false;
     }
@@ -88,7 +93,7 @@ new class extends Component {
 
     public function openShareModal(?Task $task = null)
     {
-
+        $this->editingTask = $task;
         $this->sharedModal = true;
         $this->task_id = $task->id;
         
@@ -97,7 +102,11 @@ new class extends Component {
 
     public function shareTask()
     {
+        //dump( User::find($this->user_id)->sharedTasks());
+        $user=User::find($this->user_id);
         User::find($this->user_id)->sharedTasks()->attach($this->task_id, ['permission' => $this->permission]);
+
+        Mail::to($user->email)->send(new sharedTask($this->editingTask,$user));
         $this->clearFields();
         $this->closeShareModal();
     }
